@@ -79,7 +79,7 @@ dialog p{color:#cdd3de;margin-top:6px}
 #cl{width:100%;height:48px;margin-top:16px;border:0;border-radius:12px;background:#2b3444;padding-top:3px}
 :focus-visible{outline:2px solid #ffd9a0;outline-offset:2px}
 #opt{display:none}
-#low button#alt{pointer-events:auto}
+#l{white-space:pre-line}
 #snd{width:100%;height:48px;margin-top:16px;border:0;border-radius:12px;background:#2b3444;padding-top:3px}#snd+#cl{margin-top:8px}
 #ed label{display:flex;justify-content:space-between;align-items:center;margin-top:12px;min-height:48px}
 #ed input{font:inherit;font-size:18px;color:inherit;background:#2b3444;border:0;border-radius:10px;height:48px;padding:0 14px;min-width:140px}
@@ -485,9 +485,12 @@ const put=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t};
 const btn=(a,b)=>{$('go').hidden=!a;if(a)put('go',a);$('alt').hidden=!b;if(b)put('alt',b)};
 const ring=()=>{const A=i=>(135+i*270/7+2.6)*PI/180,P=(a,R)=>`${(100+cos(a)*R).toFixed(1)} ${(100+sin(a)*R).toFixed(1)}`,L=(270/7-5.2)*PI/180,arc=(i,f,c,o)=>`<path d="M${P(A(i),80)}A80 80 0 0 1 ${P(A(i)+L*f,80)}" fill="none" stroke="${c}" stroke-opacity="${o}" stroke-width="9" stroke-linecap="butt"/>`;
   $('sb').querySelector('svg').innerHTML=w.map((h,i)=>arc(i,1,'#fff',.10)+(h==null?'':arc(i,max(.03,pct(h)/100),st(h)===0?'#3fe08a':st(h)===2?'#8fb4ff':'#ffb44f',sel<0||sel===i?1:.3))).join('')};
+// the phone's own date and time, kept current while the screen is open
+const home=()=>{const d=new Date();return`${d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}, ${clock(mins(+d))}
+Set your alarm for ${alarm()}`};
 const say=()=>{shown=avg(w);ring();const i=sel,x=w[i];
-  put('l',i<0?`Set your alarm for ${alarm()}`:x==null?`${day(i,1)}: no sleep recorded`:`${day(i,1)}: ${f1(x)} hours, ${clock(mins(rec[i].bed))} to ${clock(mins(rec[i].wake))}`);btn('Sleep',i<0?null:x==null?'Add this night':'Change this night');
-  w.forEach((x,j)=>{const n=nums[j];n.textContent=x==null?'+':f1(x);n.style.fontSize=x==null?'26px':'';n.style.color=x==null?'#e6ebf4':tint(x);n.style.opacity=sel<0||sel===j?1:.45;n.setAttribute('aria-pressed',String(sel===j));n.setAttribute('aria-label',`${day(j,1)}, ${x==null?'no sleep recorded':f1(x)+' hours'}`)})};
+  put('l',i<0?home():`${day(i,1)}: ${f1(x)} hours, ${clock(mins(rec[i].bed))} to ${clock(mins(rec[i].wake))}`);btn('Sleep',i<0?null:'Change this night');
+  w.forEach((x,j)=>{const n=nums[j];n.hidden=x==null;if(x==null)return;n.textContent=f1(x);n.style.color=tint(x);n.style.opacity=sel<0||sel===j?1:.45;n.setAttribute('aria-pressed',String(sel===j));n.setAttribute('aria-label',`${day(j,1)}, ${f1(x)} hours`)})};
 const pick=i=>{if(mode!=='week')return;sel=sel===i?-1:i;audio();tone(660,660,.12,.03);say()};
 const load=n=>{const[a,b]=PAST[n];sd=99;past=Array.from({length:29},(_,i)=>r1(a+(rnd()+rnd()-1)*b-(n==='One bad night'&&i===8?1.9:0)));w=[...PRE[n]];beds=[1365,1380,1340,1372,1510,1350,1365];off=0;sel=-1;mode='week';scene='week';for(let i=0;i<7;i++){delay[i]=.1+i*.12;z[i]=calm.matches?wz(w[i]):-3;grp[i]=0;lit[i]=0}morning();fit();say()};
 /* ---------- riders ---------- */
@@ -579,7 +582,7 @@ $('go').onclick=()=>{snd();if(mode==='week')bedtime();
   else if(mode==='stop'&&db.open){const o=db.open;until=five(Date.now()+(8-night)*HR);o.gap+=Date.now()-o.stop;o.stop=0;save();mode='again';mt=0;speak([]);enter(1);btn();put('s','Back to sleep');put('l',`Alarm set for ${clock(until)}`);$('now').hidden=true}
   else if(mode==='done')toWeek()};
 $('alt').onclick=()=>{if(mode==='week'&&sel>=0){edit(sel);return}if(mode!=='stop')return;if(r1(night)<.2){db.open=null;save();toWeek();return}const b=sats()[28];speak([]);walkOff();finish(b)};
-cv.onclick=e=>{shut();if(mode!=='week')return;let b=-1,m=34;for(let i=0;i<7;i++)for(let s=0;s<6;s++){const a=scr(i-3,.4,(w[i]==null?wz(8):z[i])-s*.5),d=hypot(a[0]-e.clientX,a[1]-e.clientY);if(d<m){m=d;b=i}}if(b>=0)pick(b);else if(sel>=0){sel=-1;say()}};
+cv.onclick=e=>{shut();if(mode!=='week')return;let b=-1,m=34;for(let i=0;i<7;i++)for(let s=0;s<6;s++){if(w[i]==null)continue;const a=scr(i-3,.4,z[i]-s*.5),d=hypot(a[0]-e.clientX,a[1]-e.clientY);if(d<m){m=d;b=i}}if(b>=0)pick(b);else if(sel>=0){sel=-1;say()}};
 const shut=()=>{$('pan').hidden=true;$('ob').setAttribute('aria-expanded','false')};
 $('ob').onclick=()=>{const h=$('pan').hidden;$('pan').hidden=!h;$('ob').setAttribute('aria-expanded',String(h))};
 $('pan').onclick=e=>{const b=e.target.closest('button');if(!b||b.id==='snd'||mode==='cut')return;if(b.id==='clk'){const f=()=>{fast=!fast;b.textContent=fast?'Clock: sped up':'Clock: real time';route()};mode==='ride'?cut(f):f();return}document.querySelectorAll('#pan button:not(#snd):not(#clk)').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));shut();speak([]);$('lab').className='';load(b.textContent)};
@@ -634,7 +637,7 @@ const frame=now=>{
   else if(mode==='brake'){z[6]=ease(z[6],night*HZ,5,dt);v=0;if(mt>.8){mode='cut';cut(()=>{scene='night';mode='open';mt=0;door=0;z[6]=night*HZ;pan=st(night)===2?.4:st(night)?-.55:.62;$('now').hidden=false;put('s','');put('l','')})}}
   else if(mode==='open'){door=min(1,door+dt*2);if(door===1)arrive()}
   else if(mode==='again'){if(pax.every(p=>!p.vis)){door=max(0,door-dt*3);fill=1;if(!door)ride()}}
-  if(mode==='week'&&sel<0)put('l',`Set your alarm for ${alarm()}`);if(mode==='stop'&&mt>1){until=five(Date.now()+(8-night)*HR);put('go',`Back to sleep until ${clock(until)}`)}
+  if(mode==='week'&&sel<0)put('l',home());if(mode==='stop'&&mt>1){until=five(Date.now()+(8-night)*HR);put('go',`Back to sleep until ${clock(until)}`)}
   if(mode==='done')shown=ease(shown,sats()[29],mt>.8?2.2:0,dt);{const t=shown==null?'–':String(round(shown));if($('r').dataset.v!==t){$('r').dataset.v=t;$('r').innerHTML=shown==null?t:t+'<i>%</i>'}}
   stepPax(dt);const N=scene!=='week';dawn=N?ease(dawn,clamp((night-5.7)/2.3),4,dt):.16;sunV=N?sunAt(night):[0,-.2,.98,0];moon=N?clamp((6.6-night)/1.6):1;
   for(let i=0;i<7;i++){if(!N&&w[i]==null){z[i]=-3;grp[i]=0}else if(!N){if(delay[i]>0)delay[i]-=dt;else z[i]=ease(z[i],wz(w[i]),2.1,dt);grp[i]=ease(grp[i],delay[i]<=0&&abs(z[i]-wz(w[i]))<.12?1:0,7,dt)}
